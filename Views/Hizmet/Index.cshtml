@@ -1,0 +1,22 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+
+<h1>Hizmetlerimiz</h1>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz tanımlı hizmet yok.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var h in Model)
+        {
+            <div class="col-md-4 mb-3">
+                <partial name="_HizmetKart" model="h" />
+            </div>
+        }
+    </div>
+}

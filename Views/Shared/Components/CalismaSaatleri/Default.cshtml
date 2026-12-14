@@ -1,0 +1,6 @@
+@model Klinik
+
+<span>
+    @Model.Ad · Çalışma saatleri:
+    @Model.AcilisSaati.ToString("HH:mm") – @Model.KapanisSaati.ToString("HH:mm")
+</span>

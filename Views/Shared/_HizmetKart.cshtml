@@ -1,0 +1,12 @@
+@model Hizmet
+
+<div class="card h-100">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Ad</h5>
+        <p class="card-text">
+            @Model.SureDakika dakika · @Model.Ucret.ToString("N2") TL
+        </p>
+        <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="@Model.Id"
+           class="btn btn-sm btn-outline-primary">Detay</a>
+    </div>
+</div>
