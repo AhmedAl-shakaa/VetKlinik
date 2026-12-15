@@ -32,8 +32,7 @@ public class HizmetController : Controller
          return View(hizmet);  
     }
     
-}
-// 1) عرض الـ form: GET /Hizmet/Ekle
+    // 1) عرض الـ form: GET /Hizmet/Ekle
 [HttpGet]
 public IActionResult Ekle()
 {
@@ -42,6 +41,7 @@ public IActionResult Ekle()
 
 // 2) معالجة الـ form: POST /Hizmet/Ekle
 [HttpPost]
+[ValidateAntiForgeryToken]
 public IActionResult Ekle(HizmetEkleVM girdi)
 {
     // فشل التحويل (مثلاً "abc" في المدة): نرجع الـ form (H04 §3.7)
@@ -62,4 +62,5 @@ public IActionResult Ekle(HizmetEkleVM girdi)
 
     // PRG: لا نرجع View()، بل نعيد التوجيه (H04 §4.2)
     return RedirectToAction("Index");
+}
 }
