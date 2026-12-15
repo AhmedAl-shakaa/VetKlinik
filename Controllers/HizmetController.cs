@@ -44,23 +44,25 @@ public IActionResult Ekle()
 [ValidateAntiForgeryToken]
 public IActionResult Ekle(HizmetEkleVM girdi)
 {
-    // فشل التحويل (مثلاً "abc" في المدة): نرجع الـ form (H04 §3.7)
-    if (!ModelState.IsValid)
-        return View(girdi);
+    // قاعدة عمل: تحتاج البيانات، فلا يحلها attribute (H06 §3.4)
+    // ⚠️ يجب أن تأتي قبل فحص IsValid
+    if (!string.IsNullOrWhiteSpace(girdi.Ad) && _servis.AdVarMi(girdi.Ad))
+        ModelState.AddModelError(nameof(HizmetEkleVM.Ad), "Bu isimde bir hizmet zaten var.");
 
-    // الـ Entity ينشئه السيرفر، والقرار لنا (H04 §4.4)
+    if (!ModelState.IsValid)
+        return View(girdi);                          // 200
+
+    // بعد IsValid نعرف أن القيم ليست null، فنستخدم .Value و!
     var hizmet = new Hizmet
     {
-        Ad = girdi.Ad,
-        SureDakika = girdi.SureDakika,
-        Ucret = girdi.Ucret
+        Ad = girdi.Ad!.Trim(),
+        SureDakika = girdi.SureDakika!.Value,
+        Ucret = girdi.Ucret!.Value
     };
     _servis.Ekle(hizmet);
 
-    // الرسالة يجب أن تعبر الـ redirect، فنستخدم TempData (H04 §1.2)
     TempData["Mesaj"] = $"'{hizmet.Ad}' hizmeti eklendi.";
+    return RedirectToAction(nameof(Index));          // 302 (PRG)
+}
+}
 
-    // PRG: لا نرجع View()، بل نعيد التوجيه (H04 §4.2)
-    return RedirectToAction("Index");
-}
-}

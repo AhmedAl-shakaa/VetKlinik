@@ -5,7 +5,9 @@
 
 <h1>Yeni Hizmet Ekle</h1>
 
+
 <form asp-controller="Hizmet" asp-action="Ekle" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>  
     <div class="mb-3">
         <label asp-for="Ad" class="form-label"></label>
         <input asp-for="Ad" class="form-control" />
@@ -27,3 +29,7 @@
     <button type="submit" class="btn btn-primary">Kaydet</button>
     <a asp-action="Index" class="btn btn-secondary">İptal</a>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

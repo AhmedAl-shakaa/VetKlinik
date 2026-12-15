@@ -1,4 +1,6 @@
-using VetKlinik.Services;                                        // ← جديد
+using VetKlinik.Services;     
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;                                   // ← جديد
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +26,15 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+// تثبيت الثقافة tr-TR: يجب أن يعمل قبل الـ Model Binding (H06 §4.4)
+var trKultur = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(trKultur),
+    SupportedCultures = [trKultur],
+    SupportedUICultures = [trKultur]
+});
 
 app.UseHttpsRedirection();
 app.UseRouting();

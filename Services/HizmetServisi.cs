@@ -24,4 +24,7 @@ public void Ekle(Hizmet hizmet)
 hizmet.Id = _hizmetler.Count == 0 ? 1 : _hizmetler.Max(h => h.Id) + 1;
 _hizmetler.Add(hizmet);
 }
+public bool AdVarMi(string ad) =>
+    _hizmetler.Any(h => string.Equals(h.Ad, ad.Trim(),
+                                      StringComparison.CurrentCultureIgnoreCase));
 }
