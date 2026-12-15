@@ -10,6 +10,14 @@
     <div class="alert alert-success">@mesaj</div>
 }
 
+@if (ViewData["SonBakilan"] is Hizmet son)
+{
+    <p class="text-muted">
+        Son baktığınız hizmet:
+        <a asp-action="Detay" asp-route-id="@son.Id">@son.Ad</a>
+    </p>
+}
+
 <p>
     <a asp-action="Ekle" class="btn btn-success">+ Yeni Hizmet</a>
 </p>
