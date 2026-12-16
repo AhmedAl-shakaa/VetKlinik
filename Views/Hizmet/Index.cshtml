@@ -1,4 +1,4 @@
-@model List<Hizmet>
+@model HizmetListeVM
 @{
     ViewData["Title"] = "Hizmetler";
 }
@@ -22,18 +22,53 @@
     <a asp-action="Ekle" class="btn btn-success">+ Yeni Hizmet</a>
 </p>
 
-@if (Model.Count == 0)
+@* البحث قراءة، فنستخدم GET (H04 §2.3)، والقيم تذهب للعنوان، ولا يوجد token (H05 §4.4) *@
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input name="kelime" value="@Model.Kelime" class="form-control" placeholder="Hizmet ara..." />
+    </div>
+    <div class="col-md-4">
+        <select name="sirala" class="form-select">
+            @* selected="@(bool)": إذا كانت false لا يُكتب الـ attribute أصلاً (H03 §1.7) *@
+            <option value=""             selected="@(Model.Sirala is null or "")">Ada göre</option>
+            <option value="fiyat"        selected="@(Model.Sirala == "fiyat")">Fiyat (artan)</option>
+            <option value="fiyat-azalan" selected="@(Model.Sirala == "fiyat-azalan")">Fiyat (azalan)</option>
+            <option value="sure"         selected="@(Model.Sirala == "sure")">Süre</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Uygula</button>
+    </div>
+</form>
+
+<p class="text-muted">@Model.ToplamHizmet hizmet · sayfa @Model.Sayfa / @Model.ToplamSayfa</p>
+
+@if (Model.ToplamHizmet == 0)
 {
-    <p class="text-muted">Henüz tanımlı hizmet yok.</p>
+    <p class="text-muted">Aramanıza uygun hizmet bulunamadı.</p>
 }
 else
 {
     <div class="row">
-        @foreach (var h in Model)
+        @foreach (var h in Model.Hizmetler)
         {
             <div class="col-md-4 mb-3">
                 <partial name="_HizmetKart" model="h" />
             </div>
         }
     </div>
+     @* روابط الصفحات تحمل البحث والترتيب، وإلا يضيعان في الصفحة الثانية (H09 §3.5) *@
+    <nav>
+        <ul class="pagination">
+            @for (var i = 1; i <= Model.ToplamSayfa; i++)
+            {
+                <li class="page-item @(i == Model.Sayfa ? "active" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-kelime="@Model.Kelime"
+                       asp-route-sirala="@Model.Sirala"
+                       asp-route-sayfa="@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
 }
