@@ -1,0 +1,29 @@
+@model EvcilHayvanFormVM
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" />
+    <span asp-validation-for="Ad" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Tur" class="form-label"></label>
+    <input asp-for="Tur" class="form-control" placeholder="Kedi, Köpek, Kuş..." />
+    <span asp-validation-for="Tur" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Irk" class="form-label"></label>
+    <input asp-for="Irk" class="form-control" />
+    <span asp-validation-for="Irk" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DogumTarihi" class="form-label"></label>
+    <input asp-for="DogumTarihi" class="form-control" />
+    <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Kilo" class="form-label"></label>
+    <input asp-for="Kilo" class="form-control" type="text" placeholder="4,5" />
+    <span asp-validation-for="Kilo" class="text-danger"></span>
+</div>

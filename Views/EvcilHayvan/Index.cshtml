@@ -1,0 +1,36 @@
+@model List<EvcilHayvan>
+@{ ViewData["Title"] = "Hayvanlarım"; }
+
+<h1>@(User.IsInRole(Roller.Admin) ? "Tüm Hayvanlar" : "Hayvanlarım")</h1>
+
+@if (TempData["Mesaj"] != null) { <div class="alert alert-success">@TempData["Mesaj"]</div> }
+@if (TempData["Hata"] != null)  { <div class="alert alert-danger">@TempData["Hata"]</div> }
+
+@if (User.IsInRole(Roller.Uye))
+{
+    <a asp-action="Ekle" class="btn btn-success mb-3">+ Yeni Hayvan</a>
+}
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Kayıtlı hayvan yok.</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Ad</th><th>Tür</th><th>Irk</th><th>Doğum</th><th>Kilo</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var e in Model)
+            {
+                <tr>
+                    <td>@e.Ad</td>
+                    <td>@e.Tur</td>
+                    <td>@e.Irk</td>
+                    <td>@e.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@e.Kilo kg</td>
+                    <td><a asp-action="Detay" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">Detay</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

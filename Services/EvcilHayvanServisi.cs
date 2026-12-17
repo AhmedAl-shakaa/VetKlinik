@@ -1,0 +1,63 @@
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
+using VetKlinik.Models;
+
+namespace VetKlinik.Services;
+
+public class EvcilHayvanServisi : IEvcilHayvanServisi
+{
+    private readonly VetKlinikContext _db;
+    public EvcilHayvanServisi(VetKlinikContext db) => _db = db;
+
+    // THE ownership filter. Every read goes through here:
+    // a member sees only his own pets, admin sees all.
+    // SQL: WHERE @admin OR "SahipId" = @kullaniciId
+    private IQueryable<EvcilHayvan> Gorunur(string kullaniciId, bool admin) =>
+        _db.EvcilHayvanlar.Where(e => admin || e.SahipId == kullaniciId);
+
+    public Task<List<EvcilHayvan>> ListeAsync(string kullaniciId, bool admin) =>
+        Gorunur(kullaniciId, admin).OrderBy(e => e.Ad).ToListAsync();
+
+    // id AND owner in the same WHERE: another member's pet simply "does not exist" -> null
+    public Task<EvcilHayvan?> BulAsync(int id, string kullaniciId, bool admin) =>
+        Gorunur(kullaniciId, admin)
+            .Include(e => e.AsiKayitlari.OrderBy(a => a.YapildigiTarih))
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+    public async Task EkleAsync(EvcilHayvan hayvan)
+    {
+        _db.EvcilHayvanlar.Add(hayvan);
+        await _db.SaveChangesAsync();
+    }
+
+    // For updates: entity loaded by BulAsync is tracked -> change fields, then save (H10)
+    public Task KaydetAsync() => _db.SaveChangesAsync();
+
+    public async Task SilAsync(EvcilHayvan hayvan)
+    {
+        _db.EvcilHayvanlar.Remove(hayvan);   // AsiKayitlari deleted by CASCADE
+        await _db.SaveChangesAsync();
+    }
+
+    public Task<bool> RandevusuVarMiAsync(int id) =>
+        _db.Randevular.AnyAsync(r => r.EvcilHayvanId == id);
+
+    public async Task AsiEkleAsync(AsiKaydi asi)
+    {
+        _db.AsiKayitlari.Add(asi);
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task<int?> AsiSilAsync(int asiId, string kullaniciId, bool admin)
+    {
+        // Ownership checked THROUGH the pet (navigation -> SQL JOIN)
+        var asi = await _db.AsiKayitlari
+            .FirstOrDefaultAsync(a => a.Id == asiId && (admin || a.EvcilHayvan!.SahipId == kullaniciId));
+        if (asi == null) return null;
+
+        int hayvanId = asi.EvcilHayvanId;
+        _db.AsiKayitlari.Remove(asi);
+        await _db.SaveChangesAsync();
+        return hayvanId;
+    }
+}

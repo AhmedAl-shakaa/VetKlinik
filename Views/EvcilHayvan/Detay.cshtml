@@ -1,0 +1,65 @@
+@model EvcilHayvan
+@{ ViewData["Title"] = Model.Ad; }
+
+<h1>@Model.Ad</h1>
+
+@if (TempData["Mesaj"] != null) { <div class="alert alert-success">@TempData["Mesaj"]</div> }
+@if (TempData["Hata"] != null)  { <div class="alert alert-danger">@TempData["Hata"]</div> }
+
+<dl class="row">
+    <dt class="col-sm-3">Tür / Irk</dt><dd class="col-sm-9">@Model.Tur · @Model.Irk</dd>
+    <dt class="col-sm-3">Doğum tarihi</dt><dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">Kilo</dt><dd class="col-sm-9">@Model.Kilo kg</dd>
+</dl>
+
+<a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
+<a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+<a asp-action="Index" class="btn btn-link">← Listeye dön</a>
+
+<hr />
+<h4>Aşı kayıtları</h4>
+
+@if (Model.AsiKayitlari.Count == 0)
+{
+    <p class="text-muted">Aşı kaydı yok.</p>
+}
+else
+{
+    <table class="table table-sm w-auto">
+        <thead><tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var a in Model.AsiKayitlari)
+            {
+                <tr>
+                    <td>@a.AsiAdi</td>
+                    <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                    <td>@(a.SonrakiDoz?.ToString("dd.MM.yyyy") ?? "—")</td>
+                    <td>
+                        <form asp-action="AsiSil" asp-route-id="@a.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<form asp-action="AsiEkle" method="post" class="row g-2 align-items-end">
+    <input type="hidden" name="evcilHayvanId" value="@Model.Id" />
+    <div class="col-auto">
+        <label class="form-label">Aşı adı</label>
+        <input name="asiAdi" class="form-control" maxlength="60" required />
+    </div>
+    <div class="col-auto">
+        <label class="form-label">Yapıldığı tarih</label>
+        <input type="date" name="yapildigiTarih" class="form-control" required />
+    </div>
+    <div class="col-auto">
+        <label class="form-label">Sonraki doz (isteğe bağlı)</label>
+        <input type="date" name="sonrakiDoz" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-success">Ekle</button>
+    </div>
+</form>

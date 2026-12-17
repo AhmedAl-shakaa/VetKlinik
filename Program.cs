@@ -44,6 +44,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddSingleton<IKlinikServisi, KlinikServisi>();
+builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 
 // ───── 3) Build ─────
 var app = builder.Build();
