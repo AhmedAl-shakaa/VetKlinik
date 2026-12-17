@@ -158,6 +158,10 @@ public class HizmetController : Controller
         if (id is null) return NotFound();
         var hizmet = _servis.Bul(id.Value);
         if (hizmet is null) return NotFound();
+
+        // Tell the view whether deleting is allowed (to hide the button)
+        ViewData["Silinemez"] = _servis.RandevusuVarMi(hizmet.Id);
+
         return View(hizmet);
     } 
 
@@ -168,10 +172,18 @@ public class HizmetController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult SilOnay(int id)
     {
-    if (!_servis.Sil(id)) return NotFound();
+         // Check again on POST: the GET page can be bypassed
+         // (anyone can send a POST directly), so the server must decide.
+         if (_servis.RandevusuVarMi(id))
+        {
+            TempData["Hata"] = "Bu hizmete ait randevular olduğu için silinemez.";
+            return RedirectToAction(nameof(Index));
+        }
 
-    TempData["Mesaj"] = "Hizmet silindi.";
-    return RedirectToAction(nameof(Index));
+        if (!_servis.Sil(id)) return NotFound();
+
+        TempData["Mesaj"] = "Hizmet silindi.";
+        return RedirectToAction(nameof(Index));
    }
 }
 

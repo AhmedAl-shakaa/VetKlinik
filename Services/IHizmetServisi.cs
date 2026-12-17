@@ -10,4 +10,5 @@ public interface IHizmetServisi
     bool AdVarMi(string ad, int? haricId = null);                      // ← تغيّر
     bool Guncelle(int id, string ad, int sureDakika, decimal ucret);   // ← جديد
     bool Sil(int id);
+    bool RandevusuVarMi(int id);
 }

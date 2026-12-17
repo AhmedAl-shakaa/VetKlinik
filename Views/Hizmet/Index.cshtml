@@ -9,6 +9,10 @@
 {
     <div class="alert alert-success">@mesaj</div>
 }
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
 
 @if (ViewData["SonBakilan"] is Hizmet son)
 {

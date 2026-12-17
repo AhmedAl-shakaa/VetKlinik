@@ -54,4 +54,8 @@ public class HizmetServisi : IHizmetServisi
         _db.SaveChanges();                     // الآن DELETE
         return true;
     }
+    // Business rule: a service that has appointments cannot be deleted.
+    // Any() is translated to SQL "EXISTS", so it runs in the database (H11 §2).
+    public bool RandevusuVarMi(int id) =>
+        _db.Randevular.Any(r => r.HizmetId == id);
 }

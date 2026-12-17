@@ -12,4 +12,8 @@ public class Hizmet
     
     public int SureDakika { get; set; }      // المدة بالدقائق
     public decimal Ucret { get; set; }       // السعر
+
+    // Many-to-many navigation: vets who offer this service.
+    // Not a column; EF Core creates a join table for it.
+    public List<Veteriner> Veterinerler { get; set; } = [];
 }
