@@ -7,6 +7,10 @@
 }
 
 <h1>@Model.AdSoyad</h1>
+
+@* Shown after redirect from Duzenle (PRG) *@
+@if (TempData["Mesaj"] != null) { <div class="alert alert-success">@TempData["Mesaj"]</div> }
+
 <p class="text-muted">Uzmanlık: @Model.Uzmanlik</p>
 
 <h4>Verdiği hizmetler</h4>
@@ -48,4 +52,10 @@ else
     </table>
 }
 
+@* Hiding is UI only — [Authorize(Roles = Roller.Admin)] in the controller is the real protection *@
+@if (User.IsInRole(Roller.Admin))
+{
+    <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
+    <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+}
 <a asp-action="Index" class="btn btn-link">← Tüm hekimler</a>

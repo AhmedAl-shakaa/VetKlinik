@@ -5,6 +5,14 @@
 
 <h1>Veteriner Hekimlerimiz</h1>
 
+@if (TempData["Mesaj"] != null) { <div class="alert alert-success">@TempData["Mesaj"]</div> }
+@if (TempData["Hata"] != null)  { <div class="alert alert-danger">@TempData["Hata"]</div> }
+
+@if (User.IsInRole(Roller.Admin))
+{
+    <a asp-action="Ekle" class="btn btn-success mb-3">+ Yeni Veteriner</a>
+}
+
 @* Filter is a read operation -> GET (H04), no anti-forgery token needed (H05) *@
 <form asp-action="Index" method="get" class="row g-2 mb-3">
     <div class="col-md-6">
@@ -51,6 +59,11 @@ else
                     </td>
                     <td>
                         <a asp-action="Detay" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary ms-1">Düzenle</a>
+                            <a asp-action="Sil" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger ms-1">Sil</a>
+                        }
                     </td>
                 </tr>
             }
