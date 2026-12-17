@@ -4,11 +4,15 @@ namespace VetKlinik.Services;
 
 public interface IHizmetServisi
 {
-    List<Hizmet> Hepsi();
-    Hizmet? Bul(int id);
-    void Ekle(Hizmet hizmet);   
-    bool AdVarMi(string ad, int? haricId = null);                      // ← تغيّر
-    bool Guncelle(int id, string ad, int sureDakika, decimal ucret);   // ← جديد
-    bool Sil(int id);
-    bool RandevusuVarMi(int id);
+    // Returns a query (not executed yet). The caller can add Where/OrderBy/Skip/Take,
+    // and everything becomes ONE SQL statement (H11 §2.2).
+    IQueryable<Hizmet> Sorgu();
+
+    Task<List<Hizmet>> HepsiAsync();
+    Task<Hizmet?> BulAsync(int id);
+    Task EkleAsync(Hizmet hizmet);
+    Task<bool> AdVarMiAsync(string ad, int? haricId = null);
+    Task<bool> GuncelleAsync(int id, string ad, int sureDakika, decimal ucret);
+    Task<bool> SilAsync(int id);
+    Task<bool> RandevusuVarMiAsync(int id);
 }

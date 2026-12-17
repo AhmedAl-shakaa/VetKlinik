@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using VetKlinik.Services;
+using Microsoft.EntityFrameworkCore;
 using VetKlinik.Models;
-using VetKlinik.ViewModels;  
+using VetKlinik.Services;
+using VetKlinik.ViewModels;
 
 namespace VetKlinik.Controllers;
 
@@ -9,114 +10,117 @@ public class HizmetController : Controller
 {
     private readonly IHizmetServisi _servis;
 
-    // Constructor injection: الإطار يعطينا الخدمة، ولا نكتب new (H02 §5.2)
+    // Constructor injection (H02 §5.2)
     public HizmetController(IHizmetServisi servis)
     {
         _servis = servis;
     }
 
     // GET /Hizmet?kelime=aşı&sirala=fiyat&sayfa=2
-    public IActionResult Index(string? kelime, string? sirala, int sayfa = 1)
+    // Filtering, sorting and paging now run IN THE DATABASE (H11 §2.3).
+    public async Task<IActionResult> Index(string? kelime, string? sirala, int sayfa = 1)
     {
-        // Cookie من H07 (كما هو)
+        // Last viewed service from the cookie (H07). Never trust it: TryParse.
         if (int.TryParse(Request.Cookies["SonBakilanHizmet"], out var sonId))
-            ViewData["SonBakilan"] = _servis.Bul(sonId);
+            ViewData["SonBakilan"] = await _servis.BulAsync(sonId);
 
-        // 1) البداية: كل الخدمات (وصفة، لم يُفحص شيء)
-        IEnumerable<Hizmet> sorgu = _servis.Hepsi();
+        // 1) Start: IQueryable, NOT IEnumerable.
+        //    With IEnumerable the next Where would run in memory (H11 §2.2).
+        IQueryable<Hizmet> sorgu = _servis.Sorgu();
 
-        // 2) فلتر عند الحاجة (H09 §3.1)
-        //    CurrentCultureIgnoreCase: حتى تطابق "aşı" كلمة "Aşı" بقواعد التركية
+        // 2) Filter -> SQL WHERE.
+        //    ToLower() -> SQL lower(), Contains -> SQL instr().
+        //    (StringComparison overloads cannot be translated, H11 §2.6.)
         if (!string.IsNullOrWhiteSpace(kelime))
-            sorgu = sorgu.Where(h => h.Ad.Contains(kelime.Trim(), StringComparison.CurrentCultureIgnoreCase));
+        {
+            var aranan = kelime.Trim().ToLower();
+            sorgu = sorgu.Where(h => h.Ad.ToLower().Contains(aranan));
+        }
 
-        // 3) رتّب (H09 §3.3): ThenBy معيار ثانٍ عند التساوي
+        // 3) Sort -> SQL ORDER BY. ThenBy = second key.
         sorgu = sirala switch
         {
             "fiyat"        => sorgu.OrderBy(h => h.Ucret).ThenBy(h => h.Ad),
             "fiyat-azalan" => sorgu.OrderByDescending(h => h.Ucret).ThenBy(h => h.Ad),
             "sure"         => sorgu.OrderBy(h => h.SureDakika).ThenBy(h => h.Ad),
-            _              => sorgu.OrderBy(h => h.Ad)       // الافتراضي: حسب الاسم
-        }; 
+            _              => sorgu.OrderBy(h => h.Ad)
+        };
 
-        // 4) قسّم الصفحات (H09 §3.5)
+        // 4) Page -> SQL LIMIT/OFFSET.
         const int sayfaBoyu = 3;
         var vm = new HizmetListeVM { Kelime = kelime, Sirala = sirala };
-        vm.ToplamHizmet = sorgu.Count();                                    // قبل التقسيم
+        vm.ToplamHizmet = await sorgu.CountAsync();          // SQL: SELECT COUNT(*) ... WHERE ...
         vm.ToplamSayfa  = Math.Max(1, (int)Math.Ceiling(vm.ToplamHizmet / (double)sayfaBoyu));
-        vm.Sayfa        = Math.Clamp(sayfa, 1, vm.ToplamSayfa);             // لا نثق بـ ?sayfa=99
+        vm.Sayfa        = Math.Clamp(sayfa, 1, vm.ToplamSayfa);   // never trust ?sayfa=99
 
-        // 5) الآن نفّذ (ToList): القائمة تُنسخ مرة واحدة
-        vm.Hizmetler = sorgu.Skip((vm.Sayfa - 1) * sayfaBoyu).Take(sayfaBoyu).ToList();
+        // 5) Execute at the very end: only the rows of this page come from the database.
+        vm.Hizmetler = await sorgu
+            .Skip((vm.Sayfa - 1) * sayfaBoyu)
+            .Take(sayfaBoyu)
+            .ToListAsync();
 
         return View(vm);
     }
+
     // GET /Hizmet/Detay/2
-    public IActionResult Detay(int? id)
+    public async Task<IActionResult> Detay(int? id)
     {
         if (id is null) return NotFound();
 
-        var hizmet = _servis.Bul(id.Value);
+        var hizmet = await _servis.BulAsync(id.Value);
         if (hizmet is null) return NotFound();
 
-        // نكتب رقم الخدمة في cookie (H07 §2.2)
+        // Remember the last viewed service in a cookie (H07 §2.2)
         Response.Cookies.Append("SonBakilanHizmet", hizmet.Id.ToString(), new CookieOptions
-       {
-            Expires = DateTimeOffset.Now.AddDays(30),   // دائمة 30 يوماً، وبدونه تُحذف عند إغلاق المتصفح
-            HttpOnly = true,                            // JavaScript لا يقرؤها (ضد سرقة XSS)
-            Secure = true,                              // تُرسل عبر HTTPS فقط
-            SameSite = SameSiteMode.Lax                 // لا تُرسل مع POST من موقع آخر (CSRF)
+        {
+            Expires = DateTimeOffset.Now.AddDays(30),
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Lax
         });
 
-    return View(hizmet);
-    }
-    
-    // 1) عرض الـ form: GET /Hizmet/Ekle
-    [HttpGet]
-    public IActionResult Ekle()
-    {
-        return View(new HizmetEkleVM());
+        return View(hizmet);
     }
 
-    // 2) معالجة الـ form: POST /Hizmet/Ekle
+    // ───── Create ─────
+
+    [HttpGet]
+    public IActionResult Ekle() => View(new HizmetEkleVM());
+
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Ekle(HizmetEkleVM girdi)
+    public async Task<IActionResult> Ekle(HizmetEkleVM girdi)
     {
-        // قاعدة عمل: تحتاج البيانات، فلا يحلها attribute (H06 §3.4)
-        // ⚠️ يجب أن تأتي قبل فحص IsValid
-        if (!string.IsNullOrWhiteSpace(girdi.Ad) && _servis.AdVarMi(girdi.Ad))
+        // Business rule before IsValid (H06 §3.4)
+        if (!string.IsNullOrWhiteSpace(girdi.Ad) && await _servis.AdVarMiAsync(girdi.Ad))
             ModelState.AddModelError(nameof(HizmetEkleVM.Ad), "Bu isimde bir hizmet zaten var.");
 
         if (!ModelState.IsValid)
-            return View(girdi);                          // 200
+            return View(girdi);                        // 200, form with errors
 
-        // بعد IsValid نعرف أن القيم ليست null، فنستخدم .Value و!
+        // ViewModel -> entity on the server (prevents over-posting, H04 §4.4)
         var hizmet = new Hizmet
         {
             Ad = girdi.Ad!.Trim(),
             SureDakika = girdi.SureDakika!.Value,
             Ucret = girdi.Ucret!.Value
-       };
-        _servis.Ekle(hizmet);
+        };
+        await _servis.EkleAsync(hizmet);
 
         TempData["Mesaj"] = $"'{hizmet.Ad}' hizmeti eklendi.";
-        return RedirectToAction(nameof(Index));          // 302 (PRG)
+        return RedirectToAction(nameof(Index));        // 302, PRG
     }
 
+    // ───── Update ─────
 
-    // ───── التعديل ─────
-
-    // GET /Hizmet/Duzenle/3: الـ form مملوء بالقيم الحالية
     [HttpGet]
-    public IActionResult Duzenle(int? id)
+    public async Task<IActionResult> Duzenle(int? id)
     {
         if (id is null) return NotFound();
-        var hizmet = _servis.Bul(id.Value);
+        var hizmet = await _servis.BulAsync(id.Value);
         if (hizmet is null) return NotFound();
 
         ViewData["Id"] = hizmet.Id;
-        // نعيد استخدام نفس الـ ViewModel: نفس الحقول ونفس القواعد ([DakikaKati] أيضاً)
         return View(new HizmetEkleVM
         {
             Ad = hizmet.Ad,
@@ -125,16 +129,13 @@ public class HizmetController : Controller
         });
     }
 
-    // POST /Hizmet/Duzenle/3
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Duzenle(int id, HizmetEkleVM girdi)
+    public async Task<IActionResult> Duzenle(int id, HizmetEkleVM girdi)
     {
-        // أي خدمة تُعدَّل؟ يقرره العنوان (id)، وليس الـ form، فلا over-posting (H10 §6.4)
-        if (!string.IsNullOrWhiteSpace(girdi.Ad) && _servis.AdVarMi(girdi.Ad, id))
-        {
+        // The id comes from the URL, not from the form (no over-posting)
+        if (!string.IsNullOrWhiteSpace(girdi.Ad) && await _servis.AdVarMiAsync(girdi.Ad, id))
             ModelState.AddModelError(nameof(HizmetEkleVM.Ad), "Bu isimde bir hizmet zaten var.");
-        }
 
         if (!ModelState.IsValid)
         {
@@ -142,48 +143,42 @@ public class HizmetController : Controller
             return View(girdi);
         }
 
-        if (!_servis.Guncelle(id, girdi.Ad!.Trim(), girdi.SureDakika!.Value, girdi.Ucret!.Value))
+        if (!await _servis.GuncelleAsync(id, girdi.Ad!.Trim(), girdi.SureDakika!.Value, girdi.Ucret!.Value))
             return NotFound();
 
         TempData["Mesaj"] = $"'{girdi.Ad.Trim()}' hizmeti güncellendi.";
-        return RedirectToAction(nameof(Index));            // PRG
+        return RedirectToAction(nameof(Index));
     }
 
-    // ───── الحذف ─────
+    // ───── Delete ─────
 
-    // GET /Hizmet/Sil/3: يسأل فقط "هل تريد الحذف؟" (GET لا يغيّر شيئاً، H04)
+    // GET only asks for confirmation (GET must not change data, H04)
     [HttpGet]
-    public IActionResult Sil(int? id)
+    public async Task<IActionResult> Sil(int? id)
     {
         if (id is null) return NotFound();
-        var hizmet = _servis.Bul(id.Value);
+        var hizmet = await _servis.BulAsync(id.Value);
         if (hizmet is null) return NotFound();
 
-        // Tell the view whether deleting is allowed (to hide the button)
-        ViewData["Silinemez"] = _servis.RandevusuVarMi(hizmet.Id);
-
+        ViewData["Silinemez"] = await _servis.RandevusuVarMiAsync(hizmet.Id);
         return View(hizmet);
-    } 
+    }
 
-    // POST /Hizmet/Sil/3: الحذف الفعلي، مع التحقق من الـ token (H05)
-    // GET وPOST لهما نفس البارامتر (int id)، وC# لا يقبل دالتين بنفس الاسم والبارامترات，
-    // فنسمي هذه SilOnay، و[ActionName("Sil")] يجعل عنوانها /Hizmet/Sil (H10 §6.5)
+    // POST deletes. Same parameter as GET, so a different C# name + [ActionName] (H10 §6.5)
     [HttpPost, ActionName("Sil")]
     [ValidateAntiForgeryToken]
-    public IActionResult SilOnay(int id)
+    public async Task<IActionResult> SilOnay(int id)
     {
-         // Check again on POST: the GET page can be bypassed
-         // (anyone can send a POST directly), so the server must decide.
-         if (_servis.RandevusuVarMi(id))
+        // Check again on POST: the GET page can be bypassed
+        if (await _servis.RandevusuVarMiAsync(id))
         {
             TempData["Hata"] = "Bu hizmete ait randevular olduğu için silinemez.";
             return RedirectToAction(nameof(Index));
         }
 
-        if (!_servis.Sil(id)) return NotFound();
+        if (!await _servis.SilAsync(id)) return NotFound();
 
         TempData["Mesaj"] = "Hizmet silindi.";
         return RedirectToAction(nameof(Index));
-   }
+    }
 }
-
