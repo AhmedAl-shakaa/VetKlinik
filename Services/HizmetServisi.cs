@@ -1,30 +1,57 @@
 using VetKlinik.Models;
-
+using VetKlinik.Data;
+                    
 namespace VetKlinik.Services;
 
 public class HizmetServisi : IHizmetServisi
 {
-    // بيانات مؤقتة؛ ستُستبدل بقاعدة البيانات في درس EF Core
-private readonly List<Hizmet> _hizmetler =
-[
-    new() { Id = 1, Ad = "Muayene",          SureDakika = 30, Ucret = 500 },
-    new() { Id = 2, Ad = "Aşı",              SureDakika = 15, Ucret = 300 },
-    new() { Id = 3, Ad = "Kısırlaştırma",    SureDakika = 90, Ucret = 3000 },
-    new() { Id = 4, Ad = "Diş temizliği",    SureDakika = 60, Ucret = 1500 },
-    new() { Id = 5, Ad = "Tıraş ve bakım",   SureDakika = 45, Ucret = 600 },
-];
+    private readonly VetKlinikContext _db;
 
-public List<Hizmet> Hepsi() => _hizmetler;
+       // الـ context يأتي من DI (H10 §4.4)، ولا نكتب new
+    public HizmetServisi(VetKlinikContext db)
+    {
+        _db = db;
+    }
 
- public Hizmet? Bul(int id) => _hizmetler.FirstOrDefault(h => h.Id == id);
+    public List<Hizmet> Hepsi() => _db.Hizmetler.ToList();
+
+    public Hizmet? Bul(int id) =>  _db.Hizmetler.Find(id);
     
-public void Ekle(Hizmet hizmet)
-{
-    // الـ Id يحدده السيرفر، لا العميل
-hizmet.Id = _hizmetler.Count == 0 ? 1 : _hizmetler.Max(h => h.Id) + 1;
-_hizmetler.Add(hizmet);
-}
-public bool AdVarMi(string ad) =>
-    _hizmetler.Any(h => string.Equals(h.Ad, ad.Trim(),
-                                      StringComparison.CurrentCultureIgnoreCase));
+    // INSERT (H10 §6.3): الـ Id تعطيه قاعدة البيانات (AUTOINCREMENT)
+    public void Ekle(Hizmet hizmet)
+        {
+            _db.Hizmetler.Add(hizmet);     // يُعلَّم "Added"، ولم يُرسل SQL بعد
+            _db.SaveChanges();             // الآن يُرسل INSERT ⚠️ بدونه لا يُحفظ شيء
+        }
+    // haricId: عند التعديل نستثني الخدمة نفسها،
+    // وإلا "Muayene" ستتعارض مع نفسها عند حفظها بنفس الاسم
+    public bool AdVarMi(string ad, int? haricId = null) =>
+        _db.Hizmetler.ToList().Any(h =>
+            h.Id != haricId &&
+            string.Equals(h.Ad, ad.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+    // UPDATE (H10 §6.4): بدون Update()!
+    public bool Guncelle(int id, string ad, int sureDakika, decimal ucret)
+    {
+        var hizmet = _db.Hizmetler.Find(id);   // الكائن الآن "مُراقَب" (Unchanged)
+        if (hizmet is null) return false;
+
+        hizmet.Ad = ad;                        // تغيير الخصائص يجعله "Modified"
+        hizmet.SureDakika = sureDakika;
+        hizmet.Ucret = ucret;
+
+        _db.SaveChanges();                     // UPDATE للأعمدة التي تغيّرت فقط
+        return true;
+    }
+
+    // DELETE (H10 §6.5)
+    public bool Sil(int id)
+    {
+        var hizmet = _db.Hizmetler.Find(id);
+        if (hizmet is null) return false;
+
+        _db.Hizmetler.Remove(hizmet);          // يُعلَّم "Deleted"
+        _db.SaveChanges();                     // الآن DELETE
+        return true;
+    }
 }

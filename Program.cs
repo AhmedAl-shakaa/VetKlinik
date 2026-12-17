@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<IHizmetServisi, HizmetServisi>();  // ← جديد ①
+builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();  // ← جديد ①
 builder.Services.AddSingleton<IKlinikServisi, KlinikServisi>(); 
 builder.Services.AddDbContext<VetKlinikContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("VetKlinik")));

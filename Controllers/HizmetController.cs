@@ -50,7 +50,7 @@ public class HizmetController : Controller
         vm.Hizmetler = sorgu.Skip((vm.Sayfa - 1) * sayfaBoyu).Take(sayfaBoyu).ToList();
 
         return View(vm);
-   }
+    }
     // GET /Hizmet/Detay/2
     public IActionResult Detay(int? id)
     {
@@ -103,5 +103,75 @@ public class HizmetController : Controller
         TempData["Mesaj"] = $"'{hizmet.Ad}' hizmeti eklendi.";
         return RedirectToAction(nameof(Index));          // 302 (PRG)
     }
+
+
+    // ───── التعديل ─────
+
+    // GET /Hizmet/Duzenle/3: الـ form مملوء بالقيم الحالية
+    [HttpGet]
+    public IActionResult Duzenle(int? id)
+    {
+        if (id is null) return NotFound();
+        var hizmet = _servis.Bul(id.Value);
+        if (hizmet is null) return NotFound();
+
+        ViewData["Id"] = hizmet.Id;
+        // نعيد استخدام نفس الـ ViewModel: نفس الحقول ونفس القواعد ([DakikaKati] أيضاً)
+        return View(new HizmetEkleVM
+        {
+            Ad = hizmet.Ad,
+            SureDakika = hizmet.SureDakika,
+            Ucret = hizmet.Ucret
+        });
+    }
+
+    // POST /Hizmet/Duzenle/3
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Duzenle(int id, HizmetEkleVM girdi)
+    {
+        // أي خدمة تُعدَّل؟ يقرره العنوان (id)، وليس الـ form، فلا over-posting (H10 §6.4)
+        if (!string.IsNullOrWhiteSpace(girdi.Ad) && _servis.AdVarMi(girdi.Ad, id))
+        {
+            ModelState.AddModelError(nameof(HizmetEkleVM.Ad), "Bu isimde bir hizmet zaten var.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ViewData["Id"] = id;
+            return View(girdi);
+        }
+
+        if (!_servis.Guncelle(id, girdi.Ad!.Trim(), girdi.SureDakika!.Value, girdi.Ucret!.Value))
+            return NotFound();
+
+        TempData["Mesaj"] = $"'{girdi.Ad.Trim()}' hizmeti güncellendi.";
+        return RedirectToAction(nameof(Index));            // PRG
+    }
+
+    // ───── الحذف ─────
+
+    // GET /Hizmet/Sil/3: يسأل فقط "هل تريد الحذف؟" (GET لا يغيّر شيئاً، H04)
+    [HttpGet]
+    public IActionResult Sil(int? id)
+    {
+        if (id is null) return NotFound();
+        var hizmet = _servis.Bul(id.Value);
+        if (hizmet is null) return NotFound();
+        return View(hizmet);
+    } 
+
+    // POST /Hizmet/Sil/3: الحذف الفعلي، مع التحقق من الـ token (H05)
+    // GET وPOST لهما نفس البارامتر (int id)، وC# لا يقبل دالتين بنفس الاسم والبارامترات，
+    // فنسمي هذه SilOnay، و[ActionName("Sil")] يجعل عنوانها /Hizmet/Sil (H10 §6.5)
+    [HttpPost, ActionName("Sil")]
+    [ValidateAntiForgeryToken]
+    public IActionResult SilOnay(int id)
+    {
+    if (!_servis.Sil(id)) return NotFound();
+
+    TempData["Mesaj"] = "Hizmet silindi.";
+    return RedirectToAction(nameof(Index));
+   }
 }
 

@@ -1,0 +1,23 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmeti Sil";
+}
+
+<h1>Hizmeti Sil</h1>
+
+<div class="alert alert-warning">
+    <strong>@Model.Ad</strong> hizmetini silmek istediğinize emin misiniz?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Süre</dt>
+    <dd class="col-sm-9">@Model.SureDakika dakika</dd>
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9"><fiyat deger="@Model.Ucret" /></dd>
+</dl>
+
+@* الحذف بـ POST وفيه token. رابط GET للحذف خطير (H05 §4.4) *@
+<form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, sil</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>
