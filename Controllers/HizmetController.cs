@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Models;
 using VetKlinik.Services;
 using VetKlinik.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using VetKlinik.Data;
 
 namespace VetKlinik.Controllers;
 
@@ -85,10 +87,12 @@ public class HizmetController : Controller
     // ───── Create ─────
 
     [HttpGet]
+    [Authorize(Roles = Roller.Admin)]      // only admins (others: login page or 403)
     public IActionResult Ekle() => View(new HizmetEkleVM());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin)]      // only admins (others: login page or 403)
     public async Task<IActionResult> Ekle(HizmetEkleVM girdi)
     {
         // Business rule before IsValid (H06 §3.4)
@@ -114,6 +118,7 @@ public class HizmetController : Controller
     // ───── Update ─────
 
     [HttpGet]
+    [Authorize(Roles = Roller.Admin)]      // only admins (others: login page or 403)
     public async Task<IActionResult> Duzenle(int? id)
     {
         if (id is null) return NotFound();
@@ -131,6 +136,7 @@ public class HizmetController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin)]
     public async Task<IActionResult> Duzenle(int id, HizmetEkleVM girdi)
     {
         // The id comes from the URL, not from the form (no over-posting)
@@ -154,6 +160,7 @@ public class HizmetController : Controller
 
     // GET only asks for confirmation (GET must not change data, H04)
     [HttpGet]
+    [Authorize(Roles = Roller.Admin)]
     public async Task<IActionResult> Sil(int? id)
     {
         if (id is null) return NotFound();
@@ -167,6 +174,7 @@ public class HizmetController : Controller
     // POST deletes. Same parameter as GET, so a different C# name + [ActionName] (H10 §6.5)
     [HttpPost, ActionName("Sil")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin)]
     public async Task<IActionResult> SilOnay(int id)
     {
         // Check again on POST: the GET page can be bypassed

@@ -13,6 +13,10 @@
     <dd class="col-sm-9"><fiyat deger="@Model.Ucret" /></dd>
 </dl>
 
-<a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
-<a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
-<a asp-action="Index" class="btn btn-link">← Tüm hizmetler</a>
+@* Only admins see edit/delete. Hiding is UI only — real protection is [Authorize] in the controller. *@
+@if (User.IsInRole(Roller.Admin))
+{
+    <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
+    <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+}
+<a asp-action="Index" class="ms-2">← Tüm hizmetler</a>

@@ -1,22 +1,62 @@
-using VetKlinik.Services;     
 using System.Globalization;
-using Microsoft.AspNetCore.Localization;         
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
-using VetKlinik.Data;                          
+using VetKlinik.Data;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ───── 2) Services (before Build, H01 §6.2) ─────
+
 builder.Services.AddControllersWithViews();
-builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();  
-builder.Services.AddSingleton<IKlinikServisi, KlinikServisi>(); 
+
 builder.Services.AddDbContext<VetKlinikContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("VetKlinik")));
-builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();  
 
+// Identity: users + roles, stored in our VetKlinikContext.
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+{
+    // The assignment requires the admin password "sau" (3 lowercase letters).
+    // Identity's default policy (6+ chars, digit, uppercase, symbol) would REJECT it,
+    // so the password policy is relaxed on purpose.
+    options.Password.RequiredLength = 3;
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredUniqueChars = 1;
+
+    options.User.RequireUniqueEmail = true;
+    options.SignIn.RequireConfirmedAccount = false;   // we do not send e-mails
+})
+.AddEntityFrameworkStores<VetKlinikContext>()
+.AddDefaultTokenProviders();
+
+// Where to send the user when login is needed (401) or access is denied (403)
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.LogoutPath = "/Hesap/Cikis";
+    options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+});
+
+builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
+builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
+builder.Services.AddSingleton<IKlinikServisi, KlinikServisi>();
+
+// ───── 3) Build ─────
 var app = builder.Build();
 
-// ← جديد ②: middleware يسجّل كل طلب (H02 §4.4)
+// Create roles and users once at startup (idempotent: skips existing ones)
+using (var scope = app.Services.CreateScope())
+{
+    await VeriTohumu.CalistirAsync(scope.ServiceProvider);
+}
+
+// ───── 4) Pipeline (order matters, H02 §4.2) ─────
+
+// Request logging middleware (H02 §4.4)
 app.Use(async (context, next) =>
 {
     Console.WriteLine($"→ {context.Request.Method} {context.Request.Path}");
@@ -24,15 +64,13 @@ app.Use(async (context, next) =>
     Console.WriteLine($"← {context.Response.StatusCode}");
 });
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
-// تثبيت الثقافة tr-TR: يجب أن يعمل قبل الـ Model Binding (H06 §4.4)
+// Fixed tr-TR culture: must run before model binding (H06 §4.4)
 var trKultur = new CultureInfo("tr-TR");
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
@@ -44,7 +82,8 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthorization();
+app.UseAuthentication();   // WHO are you? (reads the login cookie)
+app.UseAuthorization();    // ARE YOU ALLOWED? (checks [Authorize])
 
 app.MapStaticAssets();
 
@@ -52,6 +91,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();

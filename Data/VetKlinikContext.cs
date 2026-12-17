@@ -1,9 +1,13 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Models;
 
 namespace VetKlinik.Data;
 
-public class VetKlinikContext : DbContext
+// IdentityDbContext adds the Identity tables (AspNetUsers, AspNetRoles, AspNetUserRoles...)
+// to our own database, next to our tables.
+public class VetKlinikContext : IdentityDbContext<IdentityUser>
 {
     public VetKlinikContext(DbContextOptions<VetKlinikContext> options) : base(options) { }
 
@@ -17,10 +21,14 @@ public class VetKlinikContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // MUST be first: configures the Identity tables (keys, indexes).
+        // Without it: "The entity type 'IdentityUserLogin<string>' requires a primary key".
+        base.OnModelCreating(modelBuilder);                          // ③ جديد
+        
         // ─────────────────────────────────────────────────────────
         // 1) RELATIONSHIP CONFIGURATION (Fluent API, H11 §1.8)
         // ─────────────────────────────────────────────────────────
-
+        
         // Appointment -> Service: Restrict.
         // Default for a required FK is Cascade (deleting a service would
         // silently delete all its appointments). Restrict makes the

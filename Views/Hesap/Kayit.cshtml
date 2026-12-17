@@ -1,0 +1,39 @@
+@model KayitVM
+@{
+    ViewData["Title"] = "Kayıt";
+}
+
+<h1>Üye Ol</h1>
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Kayit" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="username" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Parola" class="form-label"></label>
+                <input asp-for="Parola" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Parola" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ParolaTekrar" class="form-label"></label>
+                <input asp-for="ParolaTekrar" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ParolaTekrar" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Kayıt Ol</button>
+            <a asp-action="Giris" class="btn btn-link">Zaten üye misiniz? Giriş yapın</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
