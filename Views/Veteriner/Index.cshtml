@@ -1,0 +1,59 @@
+@model VeterinerListeVM
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<h1>Veteriner Hekimlerimiz</h1>
+
+@* Filter is a read operation -> GET (H04), no anti-forgery token needed (H05) *@
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <select name="hizmetId" class="form-select">
+            <option value="">Tüm hizmetler</option>
+            @foreach (var h in Model.Hizmetler)
+            {
+                <option value="@h.Id" selected="@(Model.HizmetId == h.Id)">@h.Ad</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Filtrele</button>
+    </div>
+</form>
+
+@if (Model.Veterinerler.Count == 0)
+{
+    <p class="text-muted">Bu hizmeti veren hekim bulunamadı.</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>Uzmanlık</th>
+                <th>Verdiği hizmetler</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model.Veterinerler)
+            {
+                <tr>
+                    <td>@v.AdSoyad</td>
+                    <td>@v.Uzmanlik</td>
+                    <td>
+                        @* Loaded by Include: no extra query here (H03: the view only displays) *@
+                        @foreach (var h in v.Hizmetler.OrderBy(h => h.Ad))
+                        {
+                            <span class="badge bg-secondary me-1">@h.Ad</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Detay" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

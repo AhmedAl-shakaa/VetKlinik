@@ -2,16 +2,17 @@ using VetKlinik.Services;
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;         
 using Microsoft.EntityFrameworkCore;
-using VetKlinik.Data;                          // ← جديد
+using VetKlinik.Data;                          
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();  // ← جديد ①
+builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();  
 builder.Services.AddSingleton<IKlinikServisi, KlinikServisi>(); 
 builder.Services.AddDbContext<VetKlinikContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("VetKlinik")));
+builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();  
 
 var app = builder.Build();
 

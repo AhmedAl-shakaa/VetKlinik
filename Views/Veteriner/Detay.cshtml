@@ -1,0 +1,51 @@
+@model Veteriner
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    // Culture is tr-TR (H06), so day names come in Turkish: "Pazartesi"...
+    var gunler = CultureInfo.CurrentCulture.DateTimeFormat;
+}
+
+<h1>@Model.AdSoyad</h1>
+<p class="text-muted">Uzmanlık: @Model.Uzmanlik</p>
+
+<h4>Verdiği hizmetler</h4>
+@if (Model.Hizmetler.Count == 0)
+{
+    <p class="text-muted">Tanımlı hizmet yok.</p>
+}
+else
+{
+    <ul>
+        @foreach (var h in Model.Hizmetler.OrderBy(h => h.Ad))
+        {
+            <li>@h.Ad · @h.SureDakika dk · <fiyat deger="@h.Ucret" /></li>
+        }
+    </ul>
+}
+
+<h4>Müsaitlik saatleri</h4>
+@if (Model.Musaitlikler.Count == 0)
+{
+    <p class="text-muted">Tanımlı müsaitlik yok.</p>
+}
+else
+{
+    <table class="table table-sm w-auto">
+        <thead>
+            <tr><th>Gün</th><th>Başlangıç</th><th>Bitiş</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model.Musaitlikler)
+            {
+                <tr>
+                    <td>@gunler.GetDayName(m.Gun)</td>
+                    <td>@m.Baslangic.ToString("HH:mm")</td>
+                    <td>@m.Bitis.ToString("HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-link">← Tüm hekimler</a>
