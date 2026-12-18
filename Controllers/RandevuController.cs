@@ -116,4 +116,15 @@ public class RandevuController : Controller
         TempData["Mesaj"] = "Muayene notu kaydedildi, randevu tamamlandı.";
         return RedirectToAction(nameof(Detay), new { id });
     }
+    
+        // ───────── CANCEL / DELETE ─────────
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]   // vets cannot delete
+    public async Task<IActionResult> Sil(int id)
+    {
+        var hata = await _servis.SilAsync(id, KullaniciId, Admin);
+        TempData[hata == null ? "Mesaj" : "Hata"] = hata ?? "Randevu silindi.";
+        return RedirectToAction(nameof(Index));
+    }
 }

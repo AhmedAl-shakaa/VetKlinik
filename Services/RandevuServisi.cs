@@ -153,4 +153,20 @@ public class RandevuServisi : IRandevuServisi
         await _db.SaveChangesAsync();
         return true;
     }
+        // Returns null on success, otherwise an error message
+    public async Task<string?> SilAsync(int id, string kullaniciId, bool admin)
+    {
+        // Admin: any appointment. Member: only his own pets' appointments. Vet: not included.
+        var r = await _db.Randevular
+            .FirstOrDefaultAsync(x => x.Id == id && (admin || x.EvcilHayvan!.SahipId == kullaniciId));
+        if (r == null) return "Randevu bulunamadı.";
+
+        // A member may cancel only while it is still waiting
+        if (!admin && r.Durum != RandevuDurum.Bekliyor)
+            return "Sadece onay bekleyen randevular iptal edilebilir.";
+
+        _db.Randevular.Remove(r);
+        await _db.SaveChangesAsync();
+        return null;
+    }
 }

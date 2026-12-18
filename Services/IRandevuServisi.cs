@@ -11,4 +11,6 @@ public interface IRandevuServisi
     Task<(Randevu? Randevu, string? Hata)> OlusturAsync(int evcilHayvanId, int hizmetId, int veterinerId, DateTime baslangic, string sahipId);
     Task<bool> DurumDegistirAsync(int id, RandevuDurum yeni, bool admin, int? vetId);
     Task<bool> NotKaydetAsync(int id, string not, int vetId);
+
+    Task<string?> SilAsync(int id, string kullaniciId, bool admin);
 }

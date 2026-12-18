@@ -60,4 +60,9 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
         await _db.SaveChangesAsync();
         return hayvanId;
     }
+        // Same ownership rule as AsiSilAsync: checked THROUGH the pet (JOIN)
+    public Task<AsiKaydi?> AsiBulAsync(int asiId, string kullaniciId, bool admin) =>
+        _db.AsiKayitlari
+            .Include(a => a.EvcilHayvan)
+            .FirstOrDefaultAsync(a => a.Id == asiId && (admin || a.EvcilHayvan!.SahipId == kullaniciId));
 }

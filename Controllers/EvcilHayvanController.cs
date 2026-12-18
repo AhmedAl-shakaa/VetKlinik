@@ -24,6 +24,18 @@ public class EvcilHayvanController : Controller
             ModelState.AddModelError(nameof(vm.DogumTarihi), "Doğum tarihi gelecekte olamaz.");
     }
 
+    // NEW: shared server-side validation for vaccine add + edit
+    private static string? AsiHatasi(string? asiAdi, DateTime? yapildigiTarih, DateTime? sonrakiDoz)
+    {
+        if (string.IsNullOrWhiteSpace(asiAdi) || asiAdi.Trim().Length > 60)
+            return "Aşı adı zorunludur (en fazla 60 karakter).";
+        if (yapildigiTarih == null || yapildigiTarih > DateTime.Today)
+            return "Yapıldığı tarih zorunludur ve gelecekte olamaz.";
+        if (sonrakiDoz != null && sonrakiDoz <= yapildigiTarih)
+            return "Sonraki doz, yapıldığı tarihten sonra olmalıdır.";
+        return null;
+    }
+
     public async Task<IActionResult> Index() =>
         View(await _servis.ListeAsync(KullaniciId, Admin));
 
@@ -132,24 +144,55 @@ public class EvcilHayvanController : Controller
         var e = await _servis.BulAsync(evcilHayvanId, KullaniciId, Admin);
         if (e == null) return NotFound();
 
-        if (string.IsNullOrWhiteSpace(asiAdi) || asiAdi.Trim().Length > 60)
-            TempData["Hata"] = "Aşı adı zorunludur (en fazla 60 karakter).";
-        else if (yapildigiTarih == null || yapildigiTarih > DateTime.Today)
-            TempData["Hata"] = "Yapıldığı tarih zorunludur ve gelecekte olamaz.";
-        else if (sonrakiDoz != null && sonrakiDoz <= yapildigiTarih)
-            TempData["Hata"] = "Sonraki doz, yapıldığı tarihten sonra olmalıdır.";
-        else
+        var hata = AsiHatasi(asiAdi, yapildigiTarih, sonrakiDoz);   // NEW: shared check
+        if (hata != null)
         {
-            await _servis.AsiEkleAsync(new AsiKaydi
-            {
-                EvcilHayvanId = evcilHayvanId,
-                AsiAdi = asiAdi.Trim(),
-                YapildigiTarih = DateOnly.FromDateTime(yapildigiTarih.Value),
-                SonrakiDoz = sonrakiDoz == null ? null : DateOnly.FromDateTime(sonrakiDoz.Value)
-            });
-            TempData["Mesaj"] = "Aşı kaydı eklendi.";
+            TempData["Hata"] = hata;
+            return RedirectToAction(nameof(Detay), new { id = evcilHayvanId });
         }
+
+        await _servis.AsiEkleAsync(new AsiKaydi
+        {
+            EvcilHayvanId = evcilHayvanId,
+            AsiAdi = asiAdi!.Trim(),
+            YapildigiTarih = DateOnly.FromDateTime(yapildigiTarih!.Value),
+            SonrakiDoz = sonrakiDoz == null ? null : DateOnly.FromDateTime(sonrakiDoz.Value)
+        });
+        TempData["Mesaj"] = "Aşı kaydı eklendi.";
         return RedirectToAction(nameof(Detay), new { id = evcilHayvanId });
+    }
+
+    // NEW: edit vaccine record (GET)
+    public async Task<IActionResult> AsiDuzenle(int id)
+    {
+        var asi = await _servis.AsiBulAsync(id, KullaniciId, Admin);
+        if (asi == null) return NotFound();
+        return View(asi);
+    }
+
+    // NEW: edit vaccine record (POST)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AsiDuzenle(int id, string? asiAdi, DateTime? yapildigiTarih, DateTime? sonrakiDoz)
+    {
+        // Ownership re-checked on POST (forged POST -> 404)
+        var asi = await _servis.AsiBulAsync(id, KullaniciId, Admin);
+        if (asi == null) return NotFound();
+
+        var hata = AsiHatasi(asiAdi, yapildigiTarih, sonrakiDoz);
+        if (hata != null)
+        {
+            TempData["Hata"] = hata;
+            return RedirectToAction(nameof(AsiDuzenle), new { id });
+        }
+
+        asi.AsiAdi = asiAdi!.Trim();
+        asi.YapildigiTarih = DateOnly.FromDateTime(yapildigiTarih!.Value);
+        asi.SonrakiDoz = sonrakiDoz == null ? null : DateOnly.FromDateTime(sonrakiDoz.Value);
+        await _servis.KaydetAsync();   // change tracking -> UPDATE
+
+        TempData["Mesaj"] = "Aşı kaydı güncellendi.";
+        return RedirectToAction(nameof(Detay), new { id = asi.EvcilHayvanId });
     }
 
     [HttpPost]

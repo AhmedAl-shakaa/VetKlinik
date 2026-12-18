@@ -35,6 +35,7 @@ else
                     <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
                     <td>@(a.SonrakiDoz?.ToString("dd.MM.yyyy") ?? "—")</td>
                     <td>
+                        <a asp-action="AsiDuzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                         <form asp-action="AsiSil" asp-route-id="@a.Id" method="post" class="d-inline">
                             <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
                         </form>

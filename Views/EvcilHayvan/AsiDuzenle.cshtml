@@ -1,0 +1,26 @@
+@model AsiKaydi
+@{ ViewData["Title"] = "Aşı Kaydı Düzenle"; }
+
+<h1>Aşı Kaydı Düzenle</h1>
+<p class="text-muted">@Model.EvcilHayvan!.Ad</p>
+
+@if (TempData["Hata"] != null) { <div class="alert alert-danger">@TempData["Hata"]</div> }
+
+<form asp-action="AsiDuzenle" asp-route-id="@Model.Id" method="post" class="col-md-5">
+    <div class="mb-3">
+        <label class="form-label">Aşı adı</label>
+        <input name="asiAdi" class="form-control" value="@Model.AsiAdi" maxlength="60" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Yapıldığı tarih</label>
+        <input type="date" name="yapildigiTarih" class="form-control"
+               value="@Model.YapildigiTarih.ToString("yyyy-MM-dd")" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Sonraki doz (isteğe bağlı)</label>
+        <input type="date" name="sonrakiDoz" class="form-control"
+               value="@Model.SonrakiDoz?.ToString("yyyy-MM-dd")" />
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Detay" asp-route-id="@Model.EvcilHayvanId" class="ms-2">İptal</a>
+</form>

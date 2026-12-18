@@ -13,4 +13,6 @@ public interface IEvcilHayvanServisi
 
     Task AsiEkleAsync(AsiKaydi asi);
     Task<int?> AsiSilAsync(int asiId, string kullaniciId, bool admin);
+
+    Task<AsiKaydi?> AsiBulAsync(int asiId, string kullaniciId, bool admin);
 }
