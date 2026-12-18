@@ -1,0 +1,58 @@
+@model AdminOzetVM
+@{ ViewData["Title"] = "Yönetim Paneli"; }
+
+<h1>Yönetim Paneli</h1>
+
+<div class="row g-3 my-3">
+    <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.HizmetSayisi</div><div class="text-muted">Hizmet</div>
+    </div></div></div>
+    <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.VeterinerSayisi</div><div class="text-muted">Veteriner</div>
+    </div></div></div>
+    <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.HayvanSayisi</div><div class="text-muted">Hayvan</div>
+    </div></div></div>
+    <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.UyeSayisi</div><div class="text-muted">Üye</div>
+    </div></div></div>
+    <div class="col-6 col-md-2"><div class="card text-center border-warning"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.BekleyenRandevu</div><div class="text-muted">Onay bekleyen</div>
+    </div></div></div>
+    <div class="col-6 col-md-2"><div class="card text-center"><div class="card-body">
+        <div class="fs-2 fw-bold">@Model.BugunkuRandevu</div><div class="text-muted">Bugünkü randevu</div>
+    </div></div></div>
+</div>
+
+<div class="mb-4">
+    <a asp-controller="Randevu" asp-action="Index" class="btn btn-warning">Randevuları yönet</a>
+    <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-primary">Hizmetler</a>
+    <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-primary">Veterinerler</a>
+    <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-primary">Hayvanlar</a>
+</div>
+
+<h4>Hizmet bazında randevu ve gelir raporu</h4>
+<table class="table table-sm">
+    <thead>
+        <tr><th>Hizmet</th><th class="text-end">Randevu</th><th class="text-end">Tamamlanan</th><th class="text-end">Gelir</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model.Rapor)
+        {
+            <tr>
+                <td>@d.HizmetAdi</td>
+                <td class="text-end">@d.RandevuSayisi</td>
+                <td class="text-end">@d.TamamlananSayisi</td>
+                <td class="text-end"><fiyat deger="@d.Gelir" /></td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr class="fw-bold">
+            <td>Toplam</td>
+            <td class="text-end">@Model.Rapor.Sum(d => d.RandevuSayisi)</td>
+            <td class="text-end">@Model.Rapor.Sum(d => d.TamamlananSayisi)</td>
+            <td class="text-end"><fiyat deger="@Model.Rapor.Sum(d => d.Gelir)" /></td>
+        </tr>
+    </tfoot>
+</table>

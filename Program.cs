@@ -46,6 +46,7 @@ builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddSingleton<IKlinikServisi, KlinikServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
+builder.Services.AddScoped<IRaporServisi, RaporServisi>();
 
 // ───── 3) Build ─────
 var app = builder.Build();

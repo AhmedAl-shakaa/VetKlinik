@@ -38,6 +38,12 @@
                                 <a class="nav-link text-dark" asp-controller="Randevu" asp-action="Index">Randevular</a>
                              </li>
                         }
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                             <li class="nav-item">
+                                <a class="nav-link text-dark fw-bold" asp-controller="Admin" asp-action="Index">Yönetim</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
