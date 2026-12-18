@@ -21,4 +21,11 @@ public class HomeController : Controller
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
+        // Shown for 404 / 403 etc. (re-executed by UseStatusCodePagesWithReExecute)
+    [Route("Home/Durum/{kod:int}")]
+    public IActionResult Durum(int kod)
+    {
+        ViewData["Kod"] = kod;
+        return View();
+    }
 }

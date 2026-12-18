@@ -22,14 +22,12 @@
     </p>
 }
 
-@* البحث قراءة، فنستخدم GET (H04 §2.3)، والقيم تذهب للعنوان، ولا يوجد token (H05 §4.4) *@
 <form asp-action="Index" method="get" class="row g-2 mb-3">
     <div class="col-md-5">
         <input name="kelime" value="@Model.Kelime" class="form-control" placeholder="Hizmet ara..." />
     </div>
     <div class="col-md-4">
         <select name="sirala" class="form-select">
-            @* selected="@(bool)": إذا كانت false لا يُكتب الـ attribute أصلاً (H03 §1.7) *@
             <option value=""             selected="@(Model.Sirala is null or "")">Ada göre</option>
             <option value="fiyat"        selected="@(Model.Sirala == "fiyat")">Fiyat (artan)</option>
             <option value="fiyat-azalan" selected="@(Model.Sirala == "fiyat-azalan")">Fiyat (azalan)</option>
@@ -57,7 +55,6 @@ else
             </div>
         }
     </div>
-     @* روابط الصفحات تحمل البحث والترتيب، وإلا يضيعان في الصفحة الثانية (H09 §3.5) *@
     <nav>
         <ul class="pagination">
             @for (var i = 1; i <= Model.ToplamSayfa; i++)

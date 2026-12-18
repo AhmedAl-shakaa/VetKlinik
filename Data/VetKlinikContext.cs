@@ -23,7 +23,7 @@ public class VetKlinikContext : IdentityDbContext<IdentityUser>
     {
         // MUST be first: configures the Identity tables (keys, indexes).
         // Without it: "The entity type 'IdentityUserLogin<string>' requires a primary key".
-        base.OnModelCreating(modelBuilder);                          // ③ جديد
+        base.OnModelCreating(modelBuilder);                          
         
         // ─────────────────────────────────────────────────────────
         // 1) RELATIONSHIP CONFIGURATION (Fluent API, H11 §1.8)

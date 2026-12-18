@@ -8,10 +8,10 @@ public class Hizmet
     public int Id { get; set; }
 
     [MaxLength(50)]   
-    public string Ad { get; set; } = "";     // اسم الخدمة: Muayene, Aşı...
-    
-    public int SureDakika { get; set; }      // المدة بالدقائق
-    public decimal Ucret { get; set; }       // السعر
+    // Model: what the data looks like (H02 §1.1)
+    public string Ad { get; set; } = "";     // service name: Muayene, Aşı...
+    public int SureDakika { get; set; }      // duration in minutes
+    public decimal Ucret { get; set; }       // price
 
     // Many-to-many navigation: vets who offer this service.
     // Not a column; EF Core creates a join table for it.

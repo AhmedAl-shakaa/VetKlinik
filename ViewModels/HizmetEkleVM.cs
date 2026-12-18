@@ -18,5 +18,5 @@ public class HizmetEkleVM
     [Range(1.0, 100000.0, ErrorMessage = "{0} {1} ile {2} arasında olmalıdır.")] 
     [Display(Name = "Ücret (TL)")]
     public decimal? Ucret { get; set; }
-    // Id غير موجود: حتى لو أرسله أحد، لا يوجد مكان يُربط فيه فيُتجاهل
+    // No Id property: even if someone posts one, there is nothing to bind it to, so it is ignored
 }

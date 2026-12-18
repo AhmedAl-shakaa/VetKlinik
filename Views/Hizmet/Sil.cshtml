@@ -26,7 +26,6 @@ else
     <dd class="col-sm-9"><fiyat deger="@Model.Ucret" /></dd>
 </dl>
 
-@* الحذف بـ POST وفيه token. رابط GET للحذف خطير (H05 §4.4) *@
 <form asp-action="Sil" asp-route-id="@Model.Id" method="post">
     @if (!silinemez)
     {

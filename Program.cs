@@ -118,6 +118,10 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 });
 
 app.UseHttpsRedirection();
+
+// Friendly error pages (404, 403...) inside the site layout instead of the browser's blank page
+app.UseStatusCodePagesWithReExecute("/Home/Durum/{0}");
+
 app.UseRouting();
 
 app.UseAuthentication();   // WHO are you? (reads the login cookie)

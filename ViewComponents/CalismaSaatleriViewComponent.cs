@@ -7,7 +7,7 @@ public class CalismaSaatleriViewComponent : ViewComponent
 {
     private readonly IKlinikServisi _klinikServisi;
 
-    // DI يعمل هنا تماماً كما في الـ Controller (H03 §3.2)
+    // DI works here exactly like in a Controller (H03 §3.2)
     public CalismaSaatleriViewComponent(IKlinikServisi klinikServisi)
     {
         _klinikServisi = klinikServisi;
@@ -15,7 +15,7 @@ public class CalismaSaatleriViewComponent : ViewComponent
 
     public IViewComponentResult Invoke()
     {
-        var klinik = _klinikServisi.Getir();   // ← يجلب بياناته بنفسه
+        var klinik = _klinikServisi.Getir();   // <- loads its own data
         return View(klinik);                    // ← Default.cshtml
     }
 }

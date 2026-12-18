@@ -14,7 +14,7 @@ public class DakikaKatiAttribute : ValidationAttribute
     public override bool IsValid(object? value)
     {
         if (value is not int dakika)
-            return true;                 // الفراغ مهمة [Required]
+            return true;                 // empty value is [Required]'s job
 
         return dakika % _kat == 0;
     }

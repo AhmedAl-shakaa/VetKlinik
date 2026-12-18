@@ -1,0 +1,12 @@
+@{
+    int kod = (int)(ViewData["Kod"] ?? 0);
+    ViewData["Title"] = kod == 404 ? "Bulunamadı" : "Hata";
+}
+
+<div class="text-center py-5">
+    <div class="display-1 fw-bold" style="color: var(--vk-ana)">@kod</div>
+    <h2 class="mb-3">@(kod == 404 ? "Aradığınız kayıt bulunamadı" : "Bir sorun oluştu")</h2>
+    <p class="text-muted mb-4">Kayıt mevcut olmayabilir veya size ait olmayabilir.</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+        <i class="bi bi-house me-1"></i>Ana sayfaya dön</a>
+</div>
