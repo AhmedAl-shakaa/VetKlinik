@@ -49,7 +49,7 @@ public class HizmetController : Controller
         };
 
         // 4) Page -> SQL LIMIT/OFFSET.
-        const int sayfaBoyu = 3;
+        const int sayfaBoyu = 6;
         var vm = new HizmetListeVM { Kelime = kelime, Sirala = sirala };
         vm.ToplamHizmet = await sorgu.CountAsync();          // SQL: SELECT COUNT(*) ... WHERE ...
         vm.ToplamSayfa  = Math.Max(1, (int)Math.Ceiling(vm.ToplamHizmet / (double)sayfaBoyu));

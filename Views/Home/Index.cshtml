@@ -1,8 +1,80 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿@{ ViewData["Title"] = "Ana Sayfa"; }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="vk-hero mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold text-white">Evcil dostlarınız emin ellerde</h1>
+            <p class="lead mb-4">
+                Muayene, aşı, kısırlaştırma ve diğer hizmetler için randevunuzu online oluşturun;
+                hayvanlarınızın aşı takvimini tek yerden takip edin.
+            </p>
+
+            @if (User.IsInRole(Roller.Uye))
+            {
+                <a asp-controller="Randevu" asp-action="Olustur" class="btn btn-light btn-lg me-2">
+                    <i class="bi bi-calendar-plus me-1"></i>Randevu al</a>
+                <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-light btn-lg">Hayvanlarım</a>
+            }
+            else if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-light btn-lg me-2">
+                    <i class="bi bi-person-plus me-1"></i>Hemen üye ol</a>
+                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-light btn-lg">Hizmetlerimiz</a>
+            }
+            else
+            {
+                <a asp-controller="Randevu" asp-action="Index" class="btn btn-light btn-lg">
+                    <i class="bi bi-calendar-check me-1"></i>Randevular</a>
+            }
+        </div>
+        <div class="col-lg-4 d-none d-lg-block text-center">
+            <i class="bi bi-heart-pulse" style="font-size: 9rem; opacity: .35;"></i>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 p-3">
+            <div class="card-body">
+                <span class="vk-ikon mb-3"><i class="bi bi-calendar2-check"></i></span>
+                <h5 class="fw-semibold">Online randevu</h5>
+                <p class="text-muted mb-0">Hizmeti, hekimi ve günü seçin; yalnızca hekimin çalışma saatleri içindeki boş saatler gösterilir.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 p-3">
+            <div class="card-body">
+                <span class="vk-ikon mb-3"><i class="bi bi-shield-plus"></i></span>
+                <h5 class="fw-semibold">Aşı takibi</h5>
+                <p class="text-muted mb-0">Hayvanlarınızın aşı kayıtlarını ve bir sonraki doz tarihlerini tek sayfada görün.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 p-3">
+            <div class="card-body">
+                <span class="vk-ikon mb-3"><i class="bi bi-robot"></i></span>
+                <h5 class="fw-semibold">Yapay zekâ asistanı</h5>
+                <p class="text-muted mb-0">Kişisel MCP anahtarınızla kendi asistanınızı bağlayın; aşı takvimini sorun, uygun saatleri öğrenin, randevu talebi oluşturun.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Nasıl çalışır?</h4>
+<div class="row g-3">
+    <div class="col-md-4"><div class="d-flex gap-3">
+        <span class="vk-ikon flex-shrink-0">1</span>
+        <div><strong>Üye olun</strong><br /><span class="text-muted">Hayvanlarınızı ve aşı kayıtlarını ekleyin.</span></div>
+    </div></div>
+    <div class="col-md-4"><div class="d-flex gap-3">
+        <span class="vk-ikon flex-shrink-0">2</span>
+        <div><strong>Randevu talebi oluşturun</strong><br /><span class="text-muted">Uygun saatlerden birini seçin.</span></div>
+    </div></div>
+    <div class="col-md-4"><div class="d-flex gap-3">
+        <span class="vk-ikon flex-shrink-0">3</span>
+        <div><strong>Onayı bekleyin</strong><br /><span class="text-muted">Klinik veya hekim onaylar; muayeneden sonra hekim notu eklenir.</span></div>
+    </div></div>
 </div>

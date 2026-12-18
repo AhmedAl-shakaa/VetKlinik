@@ -1,72 +1,84 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    // Highlight the current menu item
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Aktif(string ad) => aktifController == ad ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - VetKlinik</title>
-    <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg navbar-dark vk-navbar shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-heart-pulse-fill me-1"></i>VetKlinik
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menü">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav me-auto gap-lg-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @Aktif("Hizmet")" asp-controller="Hizmet" asp-action="Index">
+                                <i class="bi bi-clipboard2-pulse me-1"></i>Hizmetler</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
+                            <a class="nav-link @Aktif("Veteriner")" asp-controller="Veteriner" asp-action="Index">
+                                <i class="bi bi-person-badge me-1"></i>Veterinerler</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Veteriner" asp-action="Index">Veterinerler</a>    
-                        </li>
+
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+                                <a class="nav-link @Aktif("EvcilHayvan")" asp-controller="EvcilHayvan" asp-action="Index">
+                                    <i class="bi bi-heart me-1"></i>Hayvanlarım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Randevu" asp-action="Index">Randevular</a>
+                                <a class="nav-link @Aktif("Randevu")" asp-controller="Randevu" asp-action="Index">
+                                    <i class="bi bi-calendar-check me-1"></i>Randevular</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Hesap" asp-action="McpAnahtar">MCP</a>
+                                <a class="nav-link @(aktifController == "Hesap" ? "active" : "")" asp-controller="Hesap" asp-action="McpAnahtar">
+                                    <i class="bi bi-robot me-1"></i>MCP</a>
                             </li>
                         }
+
                         @if (User.IsInRole(Roller.Admin))
                         {
-                             <li class="nav-item">
-                                <a class="nav-link text-dark fw-bold" asp-controller="Admin" asp-action="Index">Yönetim</a>
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold @Aktif("Admin")" asp-controller="Admin" asp-action="Index">
+                                    <i class="bi bi-speedometer2 me-1"></i>Yönetim</a>
                             </li>
                         }
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
                     </ul>
+
                     <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-    <div class="container">
-        &copy; 2026 - VetKlinik · <vc:calisma-saatleri />
-    </div>
+    <main role="main" class="container py-4">
+        @RenderBody()
+    </main>
+
+    <footer class="vk-footer py-3 mt-4">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+            <span><i class="bi bi-heart-pulse-fill text-success me-1"></i>&copy; 2026 VetKlinik · <vc:calisma-saatleri /></span>
+            <a asp-controller="Home" asp-action="Privacy" class="text-muted">Gizlilik</a>
+        </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
