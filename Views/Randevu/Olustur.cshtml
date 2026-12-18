@@ -1,0 +1,85 @@
+@model RandevuOlusturVM
+@{ ViewData["Title"] = "Randevu Al"; }
+
+<h1>Randevu Al</h1>
+
+@if (TempData["Hata"] != null) { <div class="alert alert-danger">@TempData["Hata"]</div> }
+
+@if (Model.Hayvanlar.Count == 0)
+{
+    <div class="alert alert-info">
+        Randevu almak için önce bir hayvan ekleyin.
+        <a asp-controller="EvcilHayvan" asp-action="Ekle">Hayvan ekle</a>
+    </div>
+}
+else
+{
+    @* STEP 1: search = read -> GET (no token). Changing the service reloads the vet list *@
+    <form asp-action="Olustur" method="get" class="row g-2 align-items-end mb-4">
+        <div class="col-md-4">
+            <label class="form-label">Hizmet</label>
+            <select name="hizmetId" class="form-select" onchange="this.form.submit()" required>
+                <option value="">Seçiniz</option>
+                @foreach (var h in Model.Hizmetler)
+                {
+                    <option value="@h.Id" selected="@(Model.HizmetId == h.Id)">@h.Ad (@h.SureDakika dk)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Veteriner</label>
+            <select name="veterinerId" class="form-select" required>
+                <option value="">Seçiniz</option>
+                @foreach (var v in Model.Veterinerler)
+                {
+                    <option value="@v.Id" selected="@(Model.VeterinerId == v.Id)">@v.AdSoyad — @v.Uzmanlik</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Tarih</label>
+            <input type="date" name="tarih" class="form-control" value="@Model.Tarih?.ToString("yyyy-MM-dd")" required />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Uygun saatler</button>
+        </div>
+    </form>
+
+    @if (Model.Arandi)
+    {
+        @if (Model.Saatler.Count == 0)
+        {
+            <div class="alert alert-warning">Bu gün için uygun saat yok. Başka bir gün veya veteriner deneyin.</div>
+        }
+        else
+        {
+            @* STEP 2: booking = change -> POST + anti-forgery token *@
+            <form asp-action="Olustur" method="post">
+                <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
+                <input type="hidden" name="veterinerId" value="@Model.VeterinerId" />
+
+                <div class="mb-3 col-md-4">
+                    <label class="form-label">Hayvan</label>
+                    <select name="evcilHayvanId" class="form-select" required>
+                        @foreach (var e in Model.Hayvanlar)
+                        {
+                            <option value="@e.Id">@e.Ad (@e.Tur)</option>
+                        }
+                    </select>
+                </div>
+
+                <label class="form-label d-block">Uygun saatler</label>
+                <div class="mb-3">
+                    @foreach (var s in Model.Saatler)
+                    {
+                        <input type="radio" class="btn-check" name="baslangic" id="s@(s.Ticks)"
+                               value="@s.ToString("yyyy-MM-ddTHH:mm")" required />
+                        <label class="btn btn-outline-success m-1" for="s@(s.Ticks)">@s.ToString("HH:mm")</label>
+                    }
+                </div>
+
+                <button type="submit" class="btn btn-success">Randevu talep et</button>
+            </form>
+        }
+    }
+}

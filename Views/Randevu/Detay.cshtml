@@ -1,0 +1,32 @@
+@model Randevu
+@{ ViewData["Title"] = "Randevu Detayı"; }
+
+<h1>Randevu Detayı</h1>
+
+@if (TempData["Mesaj"] != null) { <div class="alert alert-success">@TempData["Mesaj"]</div> }
+@if (TempData["Hata"] != null)  { <div class="alert alert-danger">@TempData["Hata"]</div> }
+
+<dl class="row">
+    <dt class="col-sm-3">Tarih</dt>
+    <dd class="col-sm-9">@Model.Baslangic.ToString("dd.MM.yyyy HH:mm") – @Model.Bitis.ToString("HH:mm")</dd>
+    <dt class="col-sm-3">Hayvan</dt><dd class="col-sm-9">@Model.EvcilHayvan!.Ad (@Model.EvcilHayvan.Tur)</dd>
+    <dt class="col-sm-3">Hizmet</dt><dd class="col-sm-9">@Model.Hizmet!.Ad · @Model.SureDakika dk</dd>
+    <dt class="col-sm-3">Veteriner</dt><dd class="col-sm-9">@Model.Veteriner!.AdSoyad</dd>
+    <dt class="col-sm-3">Ücret</dt><dd class="col-sm-9"><fiyat deger="@Model.Ucret" /></dd>
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9"><span class="badge bg-@Model.Durum.Renk()">@Model.Durum.Yazi()</span></dd>
+    <dt class="col-sm-3">Muayene notu</dt>
+    <dd class="col-sm-9">@(Model.MuayeneNotu ?? "—")</dd>
+</dl>
+
+@* Note form: only the vet, only for approved appointments (the server checks it again) *@
+@if (User.IsInRole(Roller.Veteriner) && Model.Durum == RandevuDurum.Onaylandi)
+{
+    <form asp-action="NotKaydet" asp-route-id="@Model.Id" method="post" class="mb-3">
+        <label class="form-label">Muayene notu</label>
+        <textarea name="not" class="form-control" rows="4" maxlength="1000" required></textarea>
+        <button type="submit" class="btn btn-primary mt-2">Kaydet ve tamamla</button>
+    </form>
+}
+
+<a asp-action="Index" class="btn btn-link">← Randevulara dön</a>
