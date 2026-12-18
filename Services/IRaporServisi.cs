@@ -7,4 +7,5 @@ public interface IRaporServisi
 {
     Task<List<HizmetRaporDto>> HizmetRaporuAsync();
     Task<AdminOzetVM> OzetAsync();
+
 }

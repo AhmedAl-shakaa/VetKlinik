@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Dtos;
 
 namespace VetKlinik.Services;
 
@@ -168,5 +169,25 @@ public class RandevuServisi : IRandevuServisi
         _db.Randevular.Remove(r);
         await _db.SaveChangesAsync();
         return null;
+    }
+        // "On a given date, which vets are free for this service?" (API + MCP uygun_saatler)
+    public async Task<List<UygunHekimDto>> UygunHekimlerAsync(int hizmetId, DateOnly tarih)
+    {
+        // LINQ filter on N-N: only vets who offer the service
+        var vetler = await _db.Veterinerler
+            .Where(v => v.Hizmetler.Any(h => h.Id == hizmetId))
+            .OrderBy(v => v.AdSoyad)
+            .Select(v => new { v.Id, v.AdSoyad })
+            .ToListAsync();
+
+        var sonuc = new List<UygunHekimDto>();
+        foreach (var v in vetler)
+        {
+            // Same business rule as the MVC booking page (single source of truth)
+            var saatler = await UygunSaatlerAsync(v.Id, hizmetId, tarih);
+            if (saatler.Count > 0)
+                sonuc.Add(new UygunHekimDto(v.Id, v.AdSoyad, saatler.Select(s => s.ToString("HH:mm")).ToList()));
+        }
+        return sonuc;
     }
 }

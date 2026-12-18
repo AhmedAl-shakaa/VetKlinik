@@ -9,7 +9,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 // ───── 2) Services (before Build, H01 §6.2) ─────
 
-builder.Services.AddControllersWithViews();
+// Keep Turkish characters readable in JSON ("Aşı" instead of "A\u015F\u0131")
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Encoder =
+        System.Text.Encodings.Web.JavaScriptEncoder.Create(System.Text.Unicode.UnicodeRanges.All));
 
 builder.Services.AddDbContext<VetKlinikContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("VetKlinik")));
@@ -39,6 +42,24 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+
+        // API/MCP clients are not browsers: return 401/403 instead of redirecting to the login page
+    options.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();

@@ -1,4 +1,5 @@
 using VetKlinik.Models;
+using VetKlinik.Dtos;
 
 namespace VetKlinik.Services;
 
@@ -13,4 +14,6 @@ public interface IRandevuServisi
     Task<bool> NotKaydetAsync(int id, string not, int vetId);
 
     Task<string?> SilAsync(int id, string kullaniciId, bool admin);
+    
+    Task<List<UygunHekimDto>> UygunHekimlerAsync(int hizmetId, DateOnly tarih);
 }
