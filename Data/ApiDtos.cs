@@ -30,3 +30,4 @@ public class RandevuOlusturDto
     [Required] public int? VeterinerId { get; set; }
     [Required] public DateTime? Baslangic { get; set; }
 }
+    public record HizmetDto(int Id, string Ad, int SureDakika, decimal Ucret);

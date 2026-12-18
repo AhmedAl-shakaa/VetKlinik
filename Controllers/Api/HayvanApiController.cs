@@ -18,27 +18,11 @@ public class HayvanApiController : ControllerBase
     private string KullaniciId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     private bool Admin => User.IsInRole(Roller.Admin);
 
-    // GET /api/hayvanlar/1/asilar  -> history + upcoming doses
+       // GET /api/hayvanlar/1/asilar  -> history + upcoming doses (logic lives in the service)
     [HttpGet("{id:int}/asilar")]
     public async Task<ActionResult<AsiTakvimiDto>> Asilar(int id)
     {
-        // Same ownership filter as MVC: another member's pet -> 404
-        var e = await _servis.BulAsync(id, KullaniciId, Admin);
-        if (e == null) return NotFound();
-
-        var bugun = DateOnly.FromDateTime(DateTime.Today);
-
-        var gecmis = e.AsiKayitlari
-            .OrderByDescending(a => a.YapildigiTarih)
-            .Select(a => new AsiDto(a.Id, a.AsiAdi, a.YapildigiTarih, a.SonrakiDoz))
-            .ToList();
-
-        var yaklasan = e.AsiKayitlari
-            .Where(a => a.SonrakiDoz != null && a.SonrakiDoz >= bugun)   // LINQ filter
-            .OrderBy(a => a.SonrakiDoz)
-            .Select(a => new AsiDto(a.Id, a.AsiAdi, a.YapildigiTarih, a.SonrakiDoz))
-            .ToList();
-
-        return Ok(new AsiTakvimiDto(e.Id, e.Ad, gecmis, yaklasan));
+        var dto = await _servis.AsiTakvimiAsync(id, KullaniciId, Admin);
+        return dto == null ? NotFound() : Ok(dto);
     }
 }

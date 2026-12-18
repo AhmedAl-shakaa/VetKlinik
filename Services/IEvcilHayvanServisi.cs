@@ -1,4 +1,5 @@
 using VetKlinik.Models;
+using VetKlinik.Dtos;
 
 namespace VetKlinik.Services;
 
@@ -15,4 +16,7 @@ public interface IEvcilHayvanServisi
     Task<int?> AsiSilAsync(int asiId, string kullaniciId, bool admin);
 
     Task<AsiKaydi?> AsiBulAsync(int asiId, string kullaniciId, bool admin);
+
+    Task<EvcilHayvan?> AdIleBulAsync(string ad, string kullaniciId, bool admin);
+    Task<AsiTakvimiDto?> AsiTakvimiAsync(int id, string kullaniciId, bool admin);
 }

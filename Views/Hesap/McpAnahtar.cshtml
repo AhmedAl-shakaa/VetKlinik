@@ -1,0 +1,25 @@
+@{ ViewData["Title"] = "MCP Anahtarı"; var token = ViewData["Token"] as string; }
+
+<h1>MCP Anahtarı</h1>
+<p>Yapay zekâ asistanı (Claude Desktop, MCP Inspector) bu anahtarla <strong>sizin adınıza</strong> bağlanır
+   ve yalnızca <strong>sizin verilerinizi</strong> görür.</p>
+
+@if (token != null)
+{
+    <div class="alert alert-warning">
+        Anahtarınız aşağıda. <strong>Sadece bir kez gösterilir</strong>, kopyalayıp saklayın.
+    </div>
+    <input class="form-control font-monospace mb-3" value="@token" readonly onclick="this.select()" />
+
+    <h5>MCP Inspector ayarları</h5>
+    <ul>
+        <li>Transport: <code>Streamable HTTP</code></li>
+        <li>URL: <code>@($"{Context.Request.Scheme}://{Context.Request.Host}/mcp")</code></li>
+        <li>Header: <code>Authorization: Bearer @token</code></li>
+    </ul>
+}
+
+<form asp-action="McpAnahtar" method="post">
+    <button type="submit" class="btn btn-primary">Yeni anahtar oluştur</button>
+    <span class="text-muted ms-2">(Eski anahtar geçersiz olur.)</span>
+</form>

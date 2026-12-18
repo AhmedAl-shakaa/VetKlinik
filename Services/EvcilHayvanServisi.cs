@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Dtos;
 
 namespace VetKlinik.Services;
 
@@ -65,4 +66,34 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
         _db.AsiKayitlari
             .Include(a => a.EvcilHayvan)
             .FirstOrDefaultAsync(a => a.Id == asiId && (admin || a.EvcilHayvan!.SahipId == kullaniciId));
+
+                // MCP: the assistant says "Pamuk", not an id. Search ONLY inside the user's own pets.
+    public async Task<EvcilHayvan?> AdIleBulAsync(string ad, string kullaniciId, bool admin)
+    {
+        // Few rows per owner -> compare in memory with Turkish rules (İ/ı), like AdVarMiAsync
+        var liste = await Gorunur(kullaniciId, admin).ToListAsync();
+        return liste.FirstOrDefault(e => string.Equals(e.Ad, ad.Trim(), StringComparison.CurrentCultureIgnoreCase));
+    }
+
+    // Vaccine history + upcoming doses. Used by BOTH the REST API and MCP (rule written once)
+    public async Task<AsiTakvimiDto?> AsiTakvimiAsync(int id, string kullaniciId, bool admin)
+    {
+        var e = await BulAsync(id, kullaniciId, admin);   // ownership filter
+        if (e == null) return null;
+
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+        var gecmis = e.AsiKayitlari
+            .OrderByDescending(a => a.YapildigiTarih)
+            .Select(a => new AsiDto(a.Id, a.AsiAdi, a.YapildigiTarih, a.SonrakiDoz))
+            .ToList();
+
+        var yaklasan = e.AsiKayitlari
+            .Where(a => a.SonrakiDoz != null && a.SonrakiDoz >= bugun)
+            .OrderBy(a => a.SonrakiDoz)
+            .Select(a => new AsiDto(a.Id, a.AsiAdi, a.YapildigiTarih, a.SonrakiDoz))
+            .ToList();
+
+        return new AsiTakvimiDto(e.Id, e.Ad, gecmis, yaklasan);
+    }
 }

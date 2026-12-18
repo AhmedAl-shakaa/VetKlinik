@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Data;
 using VetKlinik.ViewModels;
+using System.Security.Cryptography;
+using VetKlinik.Mcp;
+using Microsoft.AspNetCore.Authorization;
 
 namespace VetKlinik.Controllers;
 
@@ -98,4 +101,25 @@ public class HesapController : Controller
     // ───── 403 page ─────
     [HttpGet]
     public IActionResult ErisimEngellendi() => View();
+
+        // ───────── PERSONAL MCP TOKEN ─────────
+    [Authorize]
+    public IActionResult McpAnahtar() => View();
+
+    [Authorize]
+    [HttpPost, ActionName("McpAnahtar")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> McpAnahtarOlustur()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        // 256-bit random token; only its hash is saved. A new token replaces (revokes) the old one.
+        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        await _userManager.SetAuthenticationTokenAsync(user, McpTokenHandler.Saglayici,
+                                                       McpTokenHandler.TokenAdi, McpTokenHandler.Hashle(token));
+
+        ViewData["Token"] = token;   // shown ONCE, never stored in plain text
+        return View();
+    }
 }

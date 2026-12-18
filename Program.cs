@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
+using VetKlinik.Mcp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -62,6 +65,17 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// Second authentication scheme (Bearer token) only for MCP clients; cookies stay default for the site
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpTokenHandler>(McpTokenHandler.Sema, null);
+
+builder.Services.AddHttpContextAccessor();   // tools read the current user from HttpContext
+
+// MCP server: HTTP transport, tools found by [McpServerToolType]
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddSingleton<IKlinikServisi, KlinikServisi>();
@@ -115,5 +129,9 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// MCP endpoint: only requests with a valid personal MCP token
+app.MapMcp("/mcp")
+   .RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = McpTokenHandler.Sema });
 
 app.Run();
